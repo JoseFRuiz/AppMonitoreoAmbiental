@@ -9,6 +9,7 @@
     <h1>Monitoreo Ambiental</h1>
     <div id="userBar" class="user-bar hidden">
       <span id="userLabel"></span>
+      <button id="changePasswordBtn" class="link-btn">Contraseña</button>
       <button id="logoutBtn" class="link-btn">Salir</button>
     </div>
   </header>
@@ -17,7 +18,8 @@
     <?!= include('Login'); ?>
     <?!= include('Registro'); ?>
     <?!= include('Formulario'); ?>
-    <?!= include('Admin'); ?>
+    <?!= include('AdminPanel'); ?>
+    <?!= include('CambiarPassword'); ?>
   </main>
 
   <div id="toast" class="toast hidden"></div>

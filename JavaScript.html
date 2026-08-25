@@ -87,6 +87,14 @@
     e.preventDefault();
     goToApp();
   });
+  document.getElementById('changePasswordBtn').addEventListener('click', function () {
+    document.getElementById('cambiarPasswordForm').reset();
+    showView('cambiar-password');
+  });
+  document.getElementById('goToFormularioFromPassword').addEventListener('click', function (e) {
+    e.preventDefault();
+    goToApp();
+  });
   document.getElementById('logoutBtn').addEventListener('click', function () {
     google.script.run.logoutUser(state.token);
     setSession(null, null, null);
@@ -130,6 +138,30 @@
       })
       .withFailureHandler(function (err) { showToast(err.message, true); })
       .registerUser(data);
+  });
+
+  // --- Cambiar contraseña ---
+  document.getElementById('cambiarPasswordForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var currentPassword = document.getElementById('currentPassword').value;
+    var newPassword = document.getElementById('newPassword').value;
+    var confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (newPassword !== confirmPassword) {
+      showToast('La nueva contraseña y su confirmación no coinciden.', true);
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        showToast(res.message, !res.success);
+        if (res.success) {
+          document.getElementById('cambiarPasswordForm').reset();
+          goToApp();
+        }
+      })
+      .withFailureHandler(function (err) { showToast(err.message, true); })
+      .changePassword(state.token, currentPassword, newPassword);
   });
 
   // --- Geolocalización ---

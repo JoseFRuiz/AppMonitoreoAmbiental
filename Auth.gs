@@ -93,3 +93,31 @@ function checkSession(token) {
   var session = validateSession_(token);
   return session ? { success: true, rol: session.rol, nombreCompleto: session.nombreCompleto } : { success: false };
 }
+
+function changePassword(token, currentPassword, newPassword) {
+  var session = validateSession_(token);
+  if (!session) {
+    return { success: false, message: 'Tu sesión expiró. Vuelve a iniciar sesión.' };
+  }
+  if (!newPassword || newPassword.length < 6) {
+    return { success: false, message: 'La nueva contraseña debe tener al menos 6 caracteres.' };
+  }
+
+  var sheet = getSheet_(SHEET_USUARIOS);
+  var found = findUserRow_(sheet, session.username);
+  if (!found) {
+    return { success: false, message: 'Usuario no encontrado.' };
+  }
+
+  var storedHash = found.values[1];
+  var salt = found.values[2];
+  if (hashPassword_(currentPassword || '', salt) !== storedHash) {
+    return { success: false, message: 'La contraseña actual no es correcta.' };
+  }
+
+  var newSalt = Utilities.getUuid();
+  var newHash = hashPassword_(newPassword, newSalt);
+  sheet.getRange(found.rowIndex, 2, 1, 2).setValues([[newHash, newSalt]]); // columnas PasswordHash, Salt
+
+  return { success: true, message: 'Contraseña actualizada correctamente.' };
+}
