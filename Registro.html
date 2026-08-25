@@ -1,0 +1,20 @@
+<section id="view-registro" class="view hidden">
+  <h2>Crear cuenta</h2>
+  <form id="registroForm">
+    <label>Nombre completo
+      <input type="text" id="regNombre" required>
+    </label>
+    <label>Correo electrónico
+      <input type="email" id="regEmail">
+    </label>
+    <label>Usuario
+      <input type="text" id="regUsername" autocomplete="username" required>
+    </label>
+    <label>Contraseña (mínimo 6 caracteres)
+      <input type="password" id="regPassword" autocomplete="new-password" required minlength="6">
+    </label>
+    <button type="submit" class="primary-btn">Registrarme</button>
+  </form>
+  <p class="switch-link">¿Ya tienes cuenta? <a href="#" id="goToLogin">Inicia sesión</a></p>
+  <p class="hint">Tu cuenta quedará pendiente hasta que un administrador la apruebe.</p>
+</section>

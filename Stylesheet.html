@@ -1,0 +1,139 @@
+<style>
+  :root {
+    --color-primary: #2e7d32;
+    --color-primary-dark: #1b5e20;
+    --color-bg: #f4f6f4;
+    --color-card: #ffffff;
+    --color-text: #1c1c1c;
+    --color-border: #d8ddd8;
+    --color-error: #c62828;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, Roboto, 'Segoe UI', sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .app-header {
+    background: var(--color-primary);
+    color: white;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .app-header h1 { font-size: 1.2rem; margin: 0; }
+
+  .user-bar { display: flex; gap: 0.75rem; align-items: center; font-size: 0.9rem; }
+
+  main { max-width: 480px; margin: 0 auto; padding: 1rem; }
+
+  .view.hidden, .hidden { display: none !important; }
+
+  fieldset {
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+  }
+
+  legend { font-weight: 600; color: var(--color-primary-dark); padding: 0 0.25rem; }
+
+  label {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    color: #444;
+  }
+
+  .checkbox-label { display: flex; align-items: center; gap: 0.5rem; }
+  .checkbox-label input { width: auto; }
+
+  input, textarea {
+    width: 100%;
+    padding: 0.6rem;
+    margin-top: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 1rem;
+    background: var(--color-card);
+  }
+
+  input:read-only { background: #eef1ee; }
+
+  .primary-btn {
+    width: 100%;
+    padding: 0.85rem;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .primary-btn:active { background: var(--color-primary-dark); }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: white;
+    text-decoration: underline;
+    font-size: 0.9rem;
+  }
+
+  .switch-link, .hint { font-size: 0.85rem; color: #666; text-align: center; }
+
+  .fotos-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .fotos-preview img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+  }
+
+  .pending-list .pending-item {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .pending-item .actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+  .pending-item button { flex: 1; padding: 0.5rem; border-radius: 6px; border: none; font-weight: 600; }
+  .pending-item .approve-btn { background: var(--color-primary); color: white; }
+  .pending-item .reject-btn { background: #ececec; color: var(--color-error); }
+
+  .toast {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    max-width: 90%;
+    text-align: center;
+    z-index: 20;
+  }
+
+  .toast.error { background: var(--color-error); }
+</style>

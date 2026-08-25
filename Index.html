@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= include('Stylesheet'); ?>
+</head>
+<body>
+  <header class="app-header">
+    <h1>Monitoreo Ambiental</h1>
+    <div id="userBar" class="user-bar hidden">
+      <span id="userLabel"></span>
+      <button id="logoutBtn" class="link-btn">Salir</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <?!= include('Login'); ?>
+    <?!= include('Registro'); ?>
+    <?!= include('Formulario'); ?>
+    <?!= include('Admin'); ?>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <?!= include('JavaScript'); ?>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<section id="view-formulario" class="view hidden">
+  <h2>Nuevo registro</h2>
+
+  <div id="adminLink" class="hidden">
+    <a href="#" id="goToAdmin">Panel de administrador</a>
+  </div>
+
+  <form id="registroDatosForm">
+    <fieldset>
+      <legend>Ubicación</legend>
+      <div id="geoStatus" class="hint">Detectando ubicación…</div>
+      <label>Latitud
+        <input type="number" step="any" id="latitud" readonly required>
+      </label>
+      <label>Longitud
+        <input type="number" step="any" id="longitud" readonly required>
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="manualUbicacion">
+        Ingresar ubicación manualmente
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Variables de suelo</legend>
+      <label>pH
+        <input type="number" step="0.1" id="ph">
+      </label>
+      <label>Humedad (%)
+        <input type="number" step="0.1" id="humedad">
+      </label>
+      <label>Temperatura (°C)
+        <input type="number" step="0.1" id="temperatura">
+      </label>
+      <label>Materia orgánica (%)
+        <input type="number" step="0.1" id="materiaOrganica">
+      </label>
+      <label>Agua
+        <input type="number" step="0.1" id="agua">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Vegetación</legend>
+      <label>DAP - Diámetro a la altura del pecho (cm)
+        <input type="number" step="0.1" id="dap">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Fotografías</legend>
+      <input type="file" id="fotos" accept="image/*" capture="environment" multiple>
+      <div id="fotosPreview" class="fotos-preview"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Comentarios</legend>
+      <textarea id="comentarios" rows="4"></textarea>
+    </fieldset>
+
+    <button type="submit" class="primary-btn">Guardar registro</button>
+  </form>
+</section>

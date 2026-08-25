@@ -1,0 +1,275 @@
+<script>
+  var state = {
+    token: localStorage.getItem('ma_token') || null,
+    rol: localStorage.getItem('ma_rol') || null,
+    nombreCompleto: localStorage.getItem('ma_nombre') || null
+  };
+
+  function showToast(message, isError) {
+    var toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast' + (isError ? ' error' : '');
+    setTimeout(function () { toast.className = 'toast hidden'; }, 3500);
+  }
+
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (el) { el.classList.add('hidden'); });
+    document.getElementById('view-' + name).classList.remove('hidden');
+  }
+
+  function setSession(token, rol, nombreCompleto) {
+    state.token = token;
+    state.rol = rol;
+    state.nombreCompleto = nombreCompleto;
+    if (token) {
+      localStorage.setItem('ma_token', token);
+      localStorage.setItem('ma_rol', rol);
+      localStorage.setItem('ma_nombre', nombreCompleto);
+    } else {
+      localStorage.removeItem('ma_token');
+      localStorage.removeItem('ma_rol');
+      localStorage.removeItem('ma_nombre');
+    }
+    updateUserBar();
+  }
+
+  function updateUserBar() {
+    var bar = document.getElementById('userBar');
+    var adminLink = document.getElementById('adminLink');
+    if (state.token) {
+      bar.classList.remove('hidden');
+      document.getElementById('userLabel').textContent = state.nombreCompleto;
+      adminLink.classList.toggle('hidden', state.rol !== 'Admin');
+    } else {
+      bar.classList.add('hidden');
+      adminLink.classList.add('hidden');
+    }
+  }
+
+  function goToApp() {
+    if (!state.token) {
+      showView('login');
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res.success) {
+          setSession(state.token, res.rol, res.nombreCompleto);
+          showView('formulario');
+          initGeolocation();
+        } else {
+          setSession(null, null, null);
+          showView('login');
+        }
+      })
+      .withFailureHandler(function () {
+        setSession(null, null, null);
+        showView('login');
+      })
+      .checkSession(state.token);
+  }
+
+  // --- Navegación entre vistas ---
+  document.getElementById('goToRegistro').addEventListener('click', function (e) {
+    e.preventDefault();
+    showView('registro');
+  });
+  document.getElementById('goToLogin').addEventListener('click', function (e) {
+    e.preventDefault();
+    showView('login');
+  });
+  document.getElementById('goToAdmin').addEventListener('click', function (e) {
+    e.preventDefault();
+    showView('admin');
+    loadPendingUsers();
+  });
+  document.getElementById('goToFormularioFromAdmin').addEventListener('click', function (e) {
+    e.preventDefault();
+    goToApp();
+  });
+  document.getElementById('logoutBtn').addEventListener('click', function () {
+    google.script.run.logoutUser(state.token);
+    setSession(null, null, null);
+    showView('login');
+  });
+
+  // --- Login ---
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var username = document.getElementById('loginUsername').value;
+    var password = document.getElementById('loginPassword').value;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res.success) {
+          setSession(res.token, res.rol, res.nombreCompleto);
+          goToApp();
+        } else {
+          showToast(res.message, true);
+        }
+      })
+      .withFailureHandler(function (err) { showToast(err.message, true); })
+      .loginUser(username, password);
+  });
+
+  // --- Registro ---
+  document.getElementById('registroForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = {
+      nombreCompleto: document.getElementById('regNombre').value,
+      email: document.getElementById('regEmail').value,
+      username: document.getElementById('regUsername').value,
+      password: document.getElementById('regPassword').value
+    };
+    google.script.run
+      .withSuccessHandler(function (res) {
+        showToast(res.message, !res.success);
+        if (res.success) {
+          document.getElementById('registroForm').reset();
+          showView('login');
+        }
+      })
+      .withFailureHandler(function (err) { showToast(err.message, true); })
+      .registerUser(data);
+  });
+
+  // --- Geolocalización ---
+  function initGeolocation() {
+    document.getElementById('manualUbicacion').checked = false;
+    setUbicacionReadonly(true);
+    var status = document.getElementById('geoStatus');
+    status.textContent = 'Detectando ubicación…';
+
+    if (!navigator.geolocation) {
+      status.textContent = 'Este navegador no soporta geolocalización. Ingresa la ubicación manualmente.';
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        document.getElementById('latitud').value = pos.coords.latitude;
+        document.getElementById('longitud').value = pos.coords.longitude;
+        status.textContent = 'Ubicación detectada automáticamente.';
+      },
+      function () {
+        status.textContent = 'No se pudo detectar la ubicación. Ingrésala manualmente.';
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function setUbicacionReadonly(readonly) {
+    document.getElementById('latitud').readOnly = readonly;
+    document.getElementById('longitud').readOnly = readonly;
+  }
+
+  document.getElementById('manualUbicacion').addEventListener('change', function (e) {
+    setUbicacionReadonly(!e.target.checked);
+  });
+
+  // --- Fotos ---
+  var fotosBase64 = [];
+
+  document.getElementById('fotos').addEventListener('change', function (e) {
+    var files = Array.from(e.target.files);
+    var preview = document.getElementById('fotosPreview');
+    preview.innerHTML = '';
+    fotosBase64 = [];
+
+    files.forEach(function (file) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var dataUrl = reader.result;
+        fotosBase64.push({
+          base64: dataUrl.split(',')[1],
+          mimeType: file.type,
+          filename: file.name
+        });
+        var img = document.createElement('img');
+        img.src = dataUrl;
+        preview.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  // --- Envío del registro de datos ---
+  document.getElementById('registroDatosForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var formData = {
+      latitud: document.getElementById('latitud').value,
+      longitud: document.getElementById('longitud').value,
+      metodoUbicacion: document.getElementById('manualUbicacion').checked ? 'Manual' : 'GPS',
+      ph: document.getElementById('ph').value,
+      humedad: document.getElementById('humedad').value,
+      temperatura: document.getElementById('temperatura').value,
+      materiaOrganica: document.getElementById('materiaOrganica').value,
+      agua: document.getElementById('agua').value,
+      dap: document.getElementById('dap').value,
+      comentarios: document.getElementById('comentarios').value,
+      fotos: fotosBase64
+    };
+
+    var submitBtn = e.target.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Guardando…';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Guardar registro';
+        showToast(res.message, !res.success);
+        if (res.success) {
+          document.getElementById('registroDatosForm').reset();
+          document.getElementById('fotosPreview').innerHTML = '';
+          fotosBase64 = [];
+          initGeolocation();
+        }
+      })
+      .withFailureHandler(function (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Guardar registro';
+        showToast(err.message, true);
+      })
+      .submitRecord(state.token, formData);
+  });
+
+  // --- Panel de administrador ---
+  function loadPendingUsers() {
+    var container = document.getElementById('pendingList');
+    container.innerHTML = '<p class="hint">Cargando…</p>';
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res.success) {
+          container.innerHTML = '<p class="hint">No autorizado.</p>';
+          return;
+        }
+        if (res.pending.length === 0) {
+          container.innerHTML = '<p class="hint">No hay usuarios pendientes.</p>';
+          return;
+        }
+        container.innerHTML = '';
+        res.pending.forEach(function (user) {
+          var item = document.createElement('div');
+          item.className = 'pending-item';
+          item.innerHTML =
+            '<strong>' + user.nombreCompleto + '</strong> (' + user.username + ')<br>' +
+            '<span class="hint">' + user.email + '</span>' +
+            '<div class="actions">' +
+            '<button class="approve-btn">Aprobar</button>' +
+            '<button class="reject-btn">Rechazar</button>' +
+            '</div>';
+          item.querySelector('.approve-btn').addEventListener('click', function () {
+            google.script.run.withSuccessHandler(function () { loadPendingUsers(); }).approveUser(state.token, user.username);
+          });
+          item.querySelector('.reject-btn').addEventListener('click', function () {
+            google.script.run.withSuccessHandler(function () { loadPendingUsers(); }).rejectUser(state.token, user.username);
+          });
+          container.appendChild(item);
+        });
+      })
+      .getPendingUsers(state.token);
+  }
+
+  // --- Arranque ---
+  updateUserBar();
+  goToApp();
+</script>
